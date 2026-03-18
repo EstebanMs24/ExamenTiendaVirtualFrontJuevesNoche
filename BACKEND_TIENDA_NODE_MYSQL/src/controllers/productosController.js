@@ -35,6 +35,12 @@ const createProducto = async (req, res) => {
     if (!nombre || !precio || stock === undefined) {
       return res.status(400).json({ message: "Nombre, precio y stock son requeridos" })
     }
+    if (isNaN(precio) || Number(precio) <= 0) {
+      return res.status(400).json({ message: "El precio debe ser un número mayor a 0" })
+    }
+    if (isNaN(stock) || Number(stock) < 0) {
+      return res.status(400).json({ message: "El stock debe ser un número mayor o igual a 0" })
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()
@@ -59,6 +65,19 @@ const updateProducto = async (req, res) => {
     const { id } = req.params
     const { nombre, descripcion, precio, stock, imagen } = req.body
 
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de producto inválido" })
+    }
+    if (!nombre || precio === undefined || precio === null || stock === undefined || stock === null) {
+      return res.status(400).json({ message: "Nombre, precio y stock son requeridos" })
+    }
+    if (isNaN(precio) || Number(precio) <= 0) {
+      return res.status(400).json({ message: "El precio debe ser un número mayor a 0" })
+    }
+    if (isNaN(stock) || Number(stock) < 0) {
+      return res.status(400).json({ message: "El stock debe ser un número mayor o igual a 0" })
+    }
+
     const pool = getPool()
     const connection = await pool.getConnection()
     const [result] = await connection.query(
@@ -81,6 +100,10 @@ const updateProducto = async (req, res) => {
 const deleteProducto = async (req, res) => {
   try {
     const { id } = req.params
+
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de producto inválido" })
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()

@@ -69,6 +69,13 @@ const updateUsuario = async (req, res) => {
     const { id } = req.params
     const { rol, usuario, contrasena } = req.body
 
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de usuario inválido" })
+    }
+    if (!rol || !usuario) {
+      return res.status(400).json({ message: "Rol y usuario son requeridos" })
+    }
+
     const pool = getPool()
     const connection = await pool.getConnection()
 
@@ -103,6 +110,10 @@ const updateUsuario = async (req, res) => {
 const deleteUsuario = async (req, res) => {
   try {
     const { id } = req.params
+
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de usuario inválido" })
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()

@@ -35,6 +35,10 @@ const createCliente = async (req, res) => {
     if (!nombre || !apellido || !email || !celular || !direccion) {
       return res.status(400).json({ message: "Nombre, apellido, email, celular y dirección son requeridos" })
     }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: "El formato del email no es válido" })
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()
@@ -68,6 +72,17 @@ const updateCliente = async (req, res) => {
     const { id } = req.params
     const { nombre, apellido, email, celular, direccion, direccion2, descripcion } = req.body
 
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de cliente inválido" })
+    }
+    if (!nombre || !apellido || !email || !celular || !direccion) {
+      return res.status(400).json({ message: "Nombre, apellido, email, celular y dirección son requeridos" })
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailRegex.test(email)) {
+      return res.status(400).json({ message: "El formato del email no es válido" })
+    }
+
     const pool = getPool()
     const connection = await pool.getConnection()
     const [result] = await connection.query(
@@ -90,6 +105,10 @@ const updateCliente = async (req, res) => {
 const deleteCliente = async (req, res) => {
   try {
     const { id } = req.params
+
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de cliente inválido" })
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()
