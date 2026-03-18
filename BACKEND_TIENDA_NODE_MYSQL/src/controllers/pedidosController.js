@@ -59,12 +59,40 @@ const createPedido = async (req, res) => {
     if (!id_cliente || !metodo_pago || !productos || productos.length === 0) {
       return res.status(400).json({ message: "Cliente, método de pago y productos son requeridos" })
     }
+    for (const producto of productos) {
+      if (!producto.id_producto || producto.precio === undefined || !producto.cantidad) {
+        return res.status(400).json({ message: "Cada producto requiere id_producto, precio y cantidad" })
+      }
+      if (isNaN(producto.precio) || Number(producto.precio) <= 0) {
+        return res.status(400).json({ message: `Precio inválido para el producto ID ${producto.id_producto}` })
+      }
+      if (isNaN(producto.cantidad) || Number(producto.cantidad) <= 0 || !Number.isInteger(Number(producto.cantidad))) {
+        return res.status(400).json({ message: `Cantidad inválida para el producto ID ${producto.id_producto}` })
+      }
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()
 
     try {
       await connection.beginTransaction()
+
+      // Verificar disponibilidad de stock
+      for (const producto of productos) {
+        const [stockRows] = await connection.query("SELECT stock, nombre FROM productos WHERE id = ?", [producto.id_producto])
+        if (stockRows.length === 0) {
+          await connection.rollback()
+          connection.release()
+          return res.status(404).json({ message: `Producto con ID ${producto.id_producto} no encontrado` })
+        }
+        if (stockRows[0].stock < Number(producto.cantidad)) {
+          await connection.rollback()
+          connection.release()
+          return res.status(400).json({
+            message: `Stock insuficiente para "${stockRows[0].nombre}". Disponible: ${stockRows[0].stock}, solicitado: ${producto.cantidad}`
+          })
+        }
+      }
 
       // Crear el pedido
       const [pedidoResult] = await connection.query(
@@ -109,6 +137,13 @@ const updatePedido = async (req, res) => {
   try {
     const { id } = req.params
     const { id_cliente, descuento, metodo_pago, aumento } = req.body
+
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de pedido inválido" })
+    }
+    if (!id_cliente || !metodo_pago) {
+      return res.status(400).json({ message: "Cliente y método de pago son requeridos" })
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()
@@ -164,6 +199,10 @@ const updateEstadoPedido = async (req, res) => {
 const deletePedido = async (req, res) => {
   try {
     const { id } = req.params
+
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de pedido inválido" })
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()

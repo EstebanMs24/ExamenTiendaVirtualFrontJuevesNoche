@@ -59,6 +59,19 @@ const updateDetallePedido = async (req, res) => {
     const { id } = req.params
     const { precio, cantidad } = req.body
 
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de detalle inválido" })
+    }
+    if (precio === undefined || precio === null || cantidad === undefined || cantidad === null) {
+      return res.status(400).json({ message: "Precio y cantidad son requeridos" })
+    }
+    if (isNaN(precio) || Number(precio) <= 0) {
+      return res.status(400).json({ message: "El precio debe ser un número mayor a 0" })
+    }
+    if (isNaN(cantidad) || Number(cantidad) <= 0 || !Number.isInteger(Number(cantidad))) {
+      return res.status(400).json({ message: "La cantidad debe ser un entero mayor a 0" })
+    }
+
     const pool = getPool()
     const connection = await pool.getConnection()
     const [result] = await connection.query("UPDATE detalle_pedido SET precio = ?, cantidad = ? WHERE id = ?", [
@@ -82,6 +95,10 @@ const updateDetallePedido = async (req, res) => {
 const deleteDetallePedido = async (req, res) => {
   try {
     const { id } = req.params
+
+    if (!id || isNaN(id) || Number(id) <= 0) {
+      return res.status(400).json({ message: "ID de detalle inválido" })
+    }
 
     const pool = getPool()
     const connection = await pool.getConnection()
